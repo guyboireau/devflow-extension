@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="popup.css">
+  <title>DevFlow</title>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo-row">
+        <h1>⚡ DevFlow</h1>
+        <span class="version">v1.0</span>
+      </div>
+      <p class="subtitle">Developer productivity toolkit</p>
+    </header>
+
+    <!-- Quick Actions -->
+    <div class="section">
+      <h2>Quick Actions</h2>
+      <div class="action-grid">
+        <button class="action-card" id="btnPrTemplate">
+          <span class="action-icon">📝</span>
+          <span class="action-title">PR Template</span>
+          <span class="action-desc">Generate & copy</span>
+        </button>
+        <button class="action-card" id="btnCodeSnippet">
+          <span class="action-icon">✂️</span>
+          <span class="action-title">Extract Code</span>
+          <span class="action-desc">From selection</span>
+        </button>
+        <button class="action-card" id="btnCommitMsg">
+          <span class="action-icon">💬</span>
+          <span class="action-title">Commit Msg</span>
+          <span class="action-desc">Conventional</span>
+        </button>
+        <button class="action-card" id="btnJsonFormat">
+          <span class="action-icon">🔧</span>
+          <span class="action-title">JSON Format</span>
+          <span class="action-desc">Pretty print</span>
+        </button>
+        <button class="action-card" id="btnBase64">
+          <span class="action-icon">🔐</span>
+          <span class="action-title">Base64</span>
+          <span class="action-desc">Encode/Decode</span>
+        </button>
+        <button class="action-card" id="btnTimestamp">
+          <span class="action-icon">🕐</span>
+          <span class="action-title">Timestamp</span>
+          <span class="action-desc">Convert</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- PR Template Generator -->
+    <div class="panel hidden" id="prPanel">
+      <div class="panel-header">
+        <h3>PR Template Generator</h3>
+        <button class="btn-close" id="closePr">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Type</label>
+        <select id="prType">
+          <option value="feature">✨ Feature</option>
+          <option value="bugfix">🐛 Bug Fix</option>
+          <option value="refactor">♻️ Refactor</option>
+          <option value="docs">📚 Documentation</option>
+          <option value="hotfix">🚨 Hotfix</option>
+          <option value="chore">🔧 Chore</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Title</label>
+        <input type="text" id="prTitle" placeholder="Brief description of changes">
+      </div>
+      <div class="form-group">
+        <label>Summary</label>
+        <textarea id="prSummary" rows="3" placeholder="What does this PR do?"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Issue #</label>
+        <input type="text" id="prIssue" placeholder="e.g. #123">
+      </div>
+      <div class="form-group checkboxes">
+        <label><input type="checkbox" id="prBreaking"> Breaking changes</label>
+        <label><input type="checkbox" id="prTests" checked> Tests included</label>
+        <label><input type="checkbox" id="prDocs"> Docs updated</label>
+      </div>
+      <button class="btn-primary" id="btnGeneratePr">📋 Generate & Copy</button>
+      <textarea class="output" id="prOutput" readonly rows="6" placeholder="Generated template..."></textarea>
+    </div>
+
+    <!-- Commit Message Generator -->
+    <div class="panel hidden" id="commitPanel">
+      <div class="panel-header">
+        <h3>Commit Message</h3>
+        <button class="btn-close" id="closeCommit">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Type</label>
+        <div class="commit-types">
+          <button class="commit-type active" data-type="feat">feat</button>
+          <button class="commit-type" data-type="fix">fix</button>
+          <button class="commit-type" data-type="docs">docs</button>
+          <button class="commit-type" data-type="style">style</button>
+          <button class="commit-type" data-type="refactor">refactor</button>
+          <button class="commit-type" data-type="perf">perf</button>
+          <button class="commit-type" data-type="test">test</button>
+          <button class="commit-type" data-type="chore">chore</button>
+          <button class="commit-type" data-type="ci">ci</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Scope (optional)</label>
+        <input type="text" id="commitScope" placeholder="e.g. auth, api, ui">
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <input type="text" id="commitDesc" placeholder="add user authentication flow">
+      </div>
+      <div class="form-group">
+        <label>Body (optional)</label>
+        <textarea id="commitBody" rows="2" placeholder="Detailed explanation..."></textarea>
+      </div>
+      <button class="btn-primary" id="btnGenerateCommit">📋 Generate & Copy</button>
+      <div class="output-mono" id="commitOutput"></div>
+    </div>
+
+    <!-- JSON Formatter -->
+    <div class="panel hidden" id="jsonPanel">
+      <div class="panel-header">
+        <h3>JSON Formatter</h3>
+        <button class="btn-close" id="closeJson">✕</button>
+      </div>
+      <textarea id="jsonInput" rows="5" placeholder="Paste JSON here..."></textarea>
+      <div class="btn-row">
+        <button class="btn-sm" id="btnJsonPretty">Pretty</button>
+        <button class="btn-sm" id="btnJsonMinify">Minify</button>
+        <button class="btn-sm" id="btnJsonCopy">Copy</button>
+      </div>
+      <textarea class="output" id="jsonOutput" readonly rows="6"></textarea>
+    </div>
+
+    <!-- Base64 Tool -->
+    <div class="panel hidden" id="base64Panel">
+      <div class="panel-header">
+        <h3>Base64 Encode/Decode</h3>
+        <button class="btn-close" id="closeBase64">✕</button>
+      </div>
+      <textarea id="base64Input" rows="4" placeholder="Enter text or Base64..."></textarea>
+      <div class="btn-row">
+        <button class="btn-sm" id="btnEncode">Encode</button>
+        <button class="btn-sm" id="btnDecode">Decode</button>
+        <button class="btn-sm" id="btnB64Copy">Copy</button>
+      </div>
+      <textarea class="output" id="base64Output" readonly rows="4"></textarea>
+    </div>
+
+    <!-- Timestamp Converter -->
+    <div class="panel hidden" id="timestampPanel">
+      <div class="panel-header">
+        <h3>Timestamp Converter</h3>
+        <button class="btn-close" id="closeTimestamp">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Current Unix Timestamp</label>
+        <div class="timestamp-display" id="currentTimestamp"></div>
+      </div>
+      <div class="form-group">
+        <label>Convert timestamp</label>
+        <input type="text" id="tsInput" placeholder="e.g. 1700000000 or 2024-01-15">
+      </div>
+      <button class="btn-primary" id="btnConvertTs">Convert</button>
+      <div class="output-mono" id="tsOutput"></div>
+    </div>
+
+    <!-- GitHub Enhancements -->
+    <div class="section">
+      <h2>GitHub Enhancements</h2>
+      <div class="toggle-list">
+        <label class="toggle-item">
+          <span>File tree in PR diffs</span>
+          <input type="checkbox" id="ghFileTree" checked>
+        </label>
+        <label class="toggle-item">
+          <span>Quick copy file path</span>
+          <input type="checkbox" id="ghCopyPath" checked>
+        </label>
+        <label class="toggle-item">
+          <span>1-click review approve</span>
+          <input type="checkbox" id="ghQuickApprove" checked>
+        </label>
+        <label class="toggle-item premium-item">
+          <span>PR analytics dashboard <span class="pro-badge">PRO</span></span>
+          <input type="checkbox" id="ghAnalytics" disabled>
+        </label>
+        <label class="toggle-item premium-item">
+          <span>Auto-label PRs <span class="pro-badge">PRO</span></span>
+          <input type="checkbox" id="ghAutoLabel" disabled>
+        </label>
+      </div>
+    </div>
+
+    <!-- Saved Snippets -->
+    <div class="section">
+      <h2>Saved Snippets <span class="count" id="snippetCount">0</span></h2>
+      <div id="snippetList" class="snippet-list"></div>
+    </div>
+
+    <div id="premiumBanner" class="premium-banner">
+      <p>⚡ <strong>DevFlow Pro</strong> — PR analytics, auto-labels, unlimited snippets, team templates</p>
+      <button id="btnUpgrade">Upgrade — €9/mo</button>
+    </div>
+  </div>
+  <script src="ExtPay.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+/* DevFlow — Content Script Styles */
+.df-file-tree::-webkit-scrollbar {
+  width: 4px;
+}
+.df-file-tree::-webkit-scrollbar-thumb {
+  background: #30363d;
+  border-radius: 4px;
+}
