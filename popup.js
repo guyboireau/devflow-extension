@@ -104,10 +104,22 @@ function formatJson(minify = false) {
 // ========================
 // Base64 Tool
 // ========================
+function utf8ToBase64(str) {
+  const bytes = new TextEncoder().encode(str);
+  const bin = Array.from(bytes, (b) => String.fromCharCode(b)).join('');
+  return btoa(bin);
+}
+
+function base64ToUtf8(str) {
+  const bin = atob(str);
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
 function base64Encode() {
   const input = document.getElementById('base64Input').value;
   try {
-    document.getElementById('base64Output').value = btoa(unescape(encodeURIComponent(input)));
+    document.getElementById('base64Output').value = utf8ToBase64(input);
   } catch (e) {
     document.getElementById('base64Output').value = `Error: ${e.message}`;
   }
@@ -116,7 +128,7 @@ function base64Encode() {
 function base64Decode() {
   const input = document.getElementById('base64Input').value.trim();
   try {
-    document.getElementById('base64Output').value = decodeURIComponent(escape(atob(input)));
+    document.getElementById('base64Output').value = base64ToUtf8(input);
   } catch (e) {
     document.getElementById('base64Output').value = `Error: Invalid Base64 string`;
   }
@@ -379,19 +391,7 @@ function setupListeners() {
 // Helpers
 // ========================
 async function copyToClipboard(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    // Fallback
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    ta.remove();
-  }
+  await navigator.clipboard.writeText(text);
 }
 
 function flashButton(btn, text) {

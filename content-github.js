@@ -18,9 +18,13 @@
       if (settings.fileTree !== false) injectFileTree();
     }
 
-    // Re-run on navigation (GitHub SPA)
+    // Re-run on navigation (GitHub SPA) — debounced to avoid jank
+    let debounceTimer;
     const observer = new MutationObserver(() => {
-      if (settings.copyPath !== false) injectCopyPathButtons();
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        if (settings.copyPath !== false) injectCopyPathButtons();
+      }, 300);
     });
     observer.observe(document.body, { childList: true, subtree: true });
   }
